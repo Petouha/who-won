@@ -1,0 +1,18 @@
+services:
+  who-won:
+    build: .
+    image: who-won
+    restart: unless-stopped
+    env_file: .env # ACCESS_CODE, SESSION_SECRET, ORIGIN (voir .env.example)
+    environment:
+      # Derrière Caddy : l'IP du visiteur est dans X-Forwarded-For (sinon la limite d'essais du code
+      # d'accès serait partagée entre tous les visiteurs).
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: "1"
+    ports:
+      - "127.0.0.1:3000:3000" # visible seulement depuis le serveur : Caddy fait le reste
+    volumes:
+      - who-won-data:/data # la base SQLite vit ICI, ne jamais supprimer ce volume
+
+volumes:
+  who-won-data:

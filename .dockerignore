@@ -1,0 +1,14 @@
+node_modules
+.svelte-kit
+build
+.git
+.env
+.env.*
+!.env.example
+data/*.db*
+data/sofifa-pages
+legacy
+*.md
+Dockerfile
+compose.yaml
+**/*:Zone.Identifier

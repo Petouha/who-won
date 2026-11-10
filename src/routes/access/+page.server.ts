@@ -15,7 +15,13 @@ export const load = ({ locals }) => {
 
 export const actions = {
 	default: async ({ request, cookies, url, getClientAddress }) => {
-		const ip = getClientAddress();
+		// Derrière un proxy mal configuré l'adresse peut manquer : on regroupe alors tout le monde plutôt que de planter.
+		let ip = 'inconnue';
+		try {
+			ip = getClientAddress();
+		} catch {
+			/* garde la valeur par défaut */
+		}
 		if (tooManyAttempts(ip)) return fail(429, { error: 'Trop d’essais, réessaie dans quelques minutes.' });
 
 		const form = await request.formData();

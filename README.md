@@ -32,15 +32,40 @@ Le vainqueur n'est jamais stocké. Classement et face-à-face sont calculés dep
 
 Tout le site est derrière un code partagé (`ACCESS_CODE`), puis un cookie signé HMAC (90 jours). À l'entrée on peut dire « qui on est » : ça pré-remplit la saisie et trace l'auteur des matchs. 10 essais de code ratés par 10 minutes et par IP, puis blocage temporaire.
 
-## Déploiement (Node derrière Caddy)
+## Déploiement (Docker + Caddy)
+
+L'app tourne dans un conteneur (`Dockerfile`, `compose.yaml`) qui n'écoute que sur `127.0.0.1:3000`. Le Caddy du serveur reçoit le https et lui passe les requêtes, un sous-domaine par application.
+
+**Première installation sur le serveur** (Docker installé) :
 
 ```bash
-npm ci && npm run build                 # sur ta machine, jamais sur le serveur
-rsync -a build drizzle data/team_ratings.csv package.json package-lock.json user@serveur:/opt/who-won/
-# sur le serveur : npm ci --omit=dev
+git clone https://github.com/Petouha/who-won.git && cd who-won && git checkout revamp
+cp .env.example .env        # puis éditer : ACCESS_CODE, SESSION_SECRET (openssl rand -base64 32), ORIGIN
+docker compose up -d --build
+docker compose exec who-won node scripts/import-teams.ts   # charge les équipes FC 26, une seule fois
 ```
 
-Variables d'environnement (voir `.env.example`) : `ACCESS_CODE`, `SESSION_SECRET`, **`ORIGIN`** (l'URL publique en https, sinon SvelteKit refuse les formulaires), `PORT`, `DATABASE_URL`. Lancer avec `node build` sous systemd ; Caddy fait `reverse_proxy localhost:3000`. Sauvegarde : copier `data/who-won.db` (SQLite en mode WAL : utiliser `sqlite3 .backup`).
+**Caddy** : ajouter un bloc au `Caddyfile` du serveur, créer l'enregistrement DNS (type A) du sous-domaine vers le serveur, puis recharger Caddy. Le https est automatique.
+
+```
+whowon.exemple.com {
+	reverse_proxy 127.0.0.1:3000
+}
+```
+
+`ORIGIN` du `.env` doit être exactement l'URL publique (`https://whowon.exemple.com`), sinon SvelteKit refuse les formulaires.
+
+**Mettre à jour l'application** : `git pull && docker compose up -d --build`. Les migrations de la base s'appliquent toutes seules.
+
+**La base** (`/data/who-won.db`) vit dans le volume Docker `who-won-data`. **Ne jamais lancer `docker compose down -v`** : l'option `-v` supprime le volume, donc tous les matchs. `down` seul est sans danger.
+
+**Sauvegarde** (copie cohérente, l'app peut tourner) :
+
+```bash
+docker compose exec who-won node scripts/backup-db.ts /data/backups/who-won-$(date +%F).db
+```
+
+À mettre dans un cron, et à copier régulièrement hors du serveur : un volume Docker sur le même disque ne protège pas d'une panne du disque.
 
 ## Équipes FC 26
 
