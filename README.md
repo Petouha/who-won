@@ -42,14 +42,20 @@ rsync -a build drizzle data/team_ratings.csv package.json package-lock.json user
 
 Variables d'environnement (voir `.env.example`) : `ACCESS_CODE`, `SESSION_SECRET`, **`ORIGIN`** (l'URL publique en https, sinon SvelteKit refuse les formulaires), `PORT`, `DATABASE_URL`. Lancer avec `node build` sous systemd ; Caddy fait `reverse_proxy localhost:3000`. Sauvegarde : copier `data/who-won.db` (SQLite en mode WAL : utiliser `sqlite3 .backup`).
 
-## Synchro des notes d'équipes
+## Équipes FC 26
 
-sofifa est protégé par Cloudflare : un script ne peut pas télécharger les pages seul. On enregistre donc les pages depuis un navigateur, et un script les transforme en CSV.
+Les 723 équipes (et leurs notes globale, attaque, milieu, défense) sont dans `data/team_ratings.csv`, produit à partir de sofifa (mise à jour du 23 juillet 2026, voir `data/team_ratings.meta.json`). L'app ne lit jamais ce fichier au démarrage : on le charge dans la base **à la main**, une fois.
 
-1. Dans ton navigateur habituel, ouvre https://sofifa.com/teams?col=oa&sort=desc&set=true et vérifie la date de la mise à jour affichée.
-2. Ouvre la console (F12 > Console), colle le contenu de [`scripts/sofifa-console-snippet.js`](scripts/sofifa-console-snippet.js) (Chrome demande de taper « allow pasting » avant) et valide. Le script suit les boutons « Suivant » avec 1,5 s de pause, puis télécharge `sofifa-teams.json`.
-3. Déplace ce fichier dans `data/sofifa-pages/` (on peut aussi y mettre des pages `.html` enregistrées à la main).
-4. `npm run sync:teams -- --dry` pour vérifier (pages manquantes, mélange de mises à jour, notes modifiées), puis `npm run sync:teams` pour écrire `data/team_ratings.csv` et `data/team_ratings.meta.json`.
-5. Commite ces deux fichiers. Au démarrage, l'app met à jour ses équipes depuis le CSV, par id sofifa : nouvelles notes, aucune suppression. Les matchs déjà joués gardent la note de l'époque.
+```bash
+npm run teams:import                 # charge le CSV dans data/who-won.db (ou DATABASE_URL)
+```
 
-Le script refuse d'écrire s'il manque beaucoup d'équipes ou si les pages viennent de plusieurs mises à jour. Un ancien essai d'automatisation (Playwright, voir le fork `sofifa-web-scraper`) est bloqué par Cloudflare depuis novembre 2026.
+La commande aligne la table `team` sur le CSV, par id sofifa : ajoute, met à jour, supprime les équipes qui ne sont plus dans le fichier, sauf celles déjà jouées dans un match. Elle est sans risque si on la relance. Sur le serveur, on la lance une fois après le premier déploiement.
+
+### Régénérer le CSV (si besoin)
+
+sofifa est protégé par Cloudflare : un script ne peut pas télécharger les pages seul. On les récupère depuis un navigateur :
+
+1. Ouvre https://sofifa.com/teams?col=oa&sort=desc&set=true dans ton navigateur habituel.
+2. Console (F12), colle [`scripts/sofifa-console-snippet.js`](scripts/sofifa-console-snippet.js) (Chrome demande de taper « allow pasting » avant). Il suit les boutons « Suivant » et télécharge `sofifa-teams.json`.
+3. Mets ce fichier dans `data/sofifa-pages/`, puis `npm run sync:teams -- --dry` pour vérifier et `npm run sync:teams` pour écrire le CSV.

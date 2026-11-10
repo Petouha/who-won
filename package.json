@@ -11,7 +11,8 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"test": "vitest run",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"sync:teams": "node scripts/sync-teams.ts"
+		"sync:teams": "node scripts/sync-teams.ts",
+		"teams:import": "node scripts/import-teams.ts"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-node": "^6.0.2",

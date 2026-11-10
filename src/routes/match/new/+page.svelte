@@ -37,6 +37,8 @@
 
 {#if data.players.length < 2}
 	<p class="card">Il faut au moins deux joueurs. <a href="/players">Ajouter des joueurs</a></p>
+{:else if data.teams.length === 0}
+	<p class="card">Aucune équipe en base. Lance <code>npm run teams:import</code> pour charger les équipes FC 26.</p>
 {:else}
 	<form
 		method="POST"

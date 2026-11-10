@@ -18,6 +18,9 @@
 <h1>Équipes aléatoires</h1>
 
 <div class="stack">
+	{#if data.teams.length === 0}
+		<p class="card">Aucune équipe en base. Lance <code>npm run teams:import</code> pour charger les équipes FC 26.</p>
+	{/if}
 	<form class="card grid" onsubmit={(e) => { e.preventDefault(); roll(); }}>
 		<label class="field">Note min<input type="number" inputmode="numeric" min="40" max="95" bind:value={min} /></label>
 		<label class="field">Note max<input type="number" inputmode="numeric" min="40" max="95" bind:value={max} /></label>
