@@ -17,7 +17,7 @@
 
 	$effect(() => {
 		if (page.url.searchParams.get('added') === '1') {
-			toast.custom(NeoToast, { title: 'Match enregistré !', description: 'Le classement est à jour.', duration: 4000 } as never);
+			toast.custom(NeoToast, { componentProps: { title: 'Match enregistré !', description: 'Le classement est à jour.' }, duration: 4000 } as never);
 			goto('?', { replaceState: true });
 		}
 	});

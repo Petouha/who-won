@@ -16,8 +16,6 @@
 
 <svelte:head><title>Who Won</title></svelte:head>
 
-<h1 class="mb-5 text-4xl font-black tracking-tight uppercase sm:text-5xl">Qui a gagné ?</h1>
-
 <div class="grid gap-6">
 	<Button href="/match/new" size="lg" class="h-16 text-xl font-black uppercase"><Soccer class="size-8" aria-hidden="true" />Enregistrer un match</Button>
 
