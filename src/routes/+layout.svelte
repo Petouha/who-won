@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import { page } from '$app/state';
+	import { fade } from 'svelte/transition';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import Logo from '#lib/components/Logo.svelte';
@@ -51,7 +52,11 @@
 	</header>
 {/if}
 
-<main class={data.authed ? 'mx-auto max-w-5xl px-4 pt-6 pb-28 md:pb-12' : ''}>{@render children()}</main>
+<main class={data.authed ? 'mx-auto max-w-5xl px-4 pt-6 pb-28 md:pb-12' : ''}>
+	{#key page.url.pathname}
+		<div in:fade={{ duration: 150 }} out:fade={{ duration: 100 }}>{@render children()}</div>
+	{/key}
+</main>
 
 {#if data.authed}
 	<!-- Backdrop + drawer "Plus" animé depuis la droite -->

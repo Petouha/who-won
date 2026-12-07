@@ -29,6 +29,14 @@
 	let homePens = $state(0);
 	let awayPens = $state(0);
 	let busy = $state(false);
+	let scorePulse = $state(false);
+	let pulseTimer: ReturnType<typeof setTimeout>;
+	$effect(() => {
+		homeGoals; awayGoals;
+		scorePulse = true;
+		clearTimeout(pulseTimer);
+		pulseTimer = setTimeout(() => (scorePulse = false), 200);
+	});
 
 	const draw = $derived(homeGoals === awayGoals);
 	const showPens = $derived(pens && draw);
@@ -68,7 +76,7 @@
 		<!-- Tableau d'affichage en direct -->
 		<div class="bg-foreground text-background grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-md border-2 p-4 shadow-md" aria-live="polite">
 			<div class="min-w-0 text-right"><div class="truncate text-lg font-black">{nameOf(homePlayer) ?? 'Domicile'}</div><div class="truncate text-xs opacity-70">{teamOf(homeTeam) ?? '—'}</div></div>
-			<div class="font-mono text-5xl font-black tabular-nums sm:text-6xl">{homeGoals}<span class="opacity-50"> – </span>{awayGoals}</div>
+			<div class="font-mono text-5xl font-black tabular-nums sm:text-6xl {scorePulse ? 'score-pulse' : ''} inline-block">{homeGoals}<span class="opacity-50"> – </span>{awayGoals}</div>
 			<div class="min-w-0"><div class="truncate text-lg font-black">{nameOf(awayPlayer) ?? 'Extérieur'}</div><div class="truncate text-xs opacity-70">{teamOf(awayTeam) ?? '—'}</div></div>
 		</div>
 		{#if showPens}

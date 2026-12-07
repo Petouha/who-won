@@ -64,7 +64,7 @@
 			</div>
 		</div>
 	{:else}
-		<Card.Root class="text-muted-foreground grid place-items-center gap-3 p-10 text-center">
+		<Card.Root class="bounce-in text-muted-foreground grid place-items-center gap-3 p-10 text-center">
 			<Dice class="size-12 opacity-40" aria-hidden="true" />
 			<p class="text-lg font-black text-foreground">Prêt à tirer au sort ?</p>
 			<p class="text-sm">Règle les critères puis lance le tirage pour deux équipes équilibrées.</p>
