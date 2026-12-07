@@ -19,11 +19,12 @@
 		{ href: '/leaderboard', label: 'Classement', icon: Podium },
 		{ href: '/match/new', label: 'Match', icon: Soccer, primary: true },
 		{ href: '/history', label: 'Historique', icon: History },
-		{ href: '/players', label: 'Joueurs', icon: Players },
-		{ href: '/h2h', label: 'Face-à-face', icon: Swords, desktopOnly: true },
-		{ href: '/randomizer', label: 'Aléatoire', icon: Dice, desktopOnly: true }
+		{ href: '/players', label: 'Joueurs', icon: Players, more: true },
+		{ href: '/h2h', label: 'Face-à-face', icon: Swords, more: true },
+		{ href: '/randomizer', label: 'Aléatoire', icon: Dice, more: true }
 	];
 	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
+	let moreOpen = $state(false);
 </script>
 
 <svelte:head><title>Who Won</title></svelte:head>
@@ -50,12 +51,29 @@
 
 {#if data.authed}
 	<nav aria-label="Principal" class="bg-secondary fixed inset-x-0 bottom-0 z-20 grid grid-flow-col auto-cols-fr border-t-4 pb-[env(safe-area-inset-bottom)] md:hidden">
-		{#each links.filter((l) => !l.desktopOnly) as l}
+		{#each links.filter((l) => !l.more) as l}
 			{@const Icon = l.icon}
 			<a href={l.href} aria-current={active(l.href) ? 'page' : undefined}
 				class="border-foreground/0 px-0.5 py-2.5 text-center text-[0.68rem] font-bold tracking-tight uppercase {active(l.href) ? 'bg-primary border-x-2 border-x-foreground' : ''} {l.primary && !active(l.href) ? 'bg-background' : ''}"><Icon class="mx-auto mb-0.5 size-5" aria-hidden="true" />{l.label}</a>
 		{/each}
+		<button type="button" onclick={() => (moreOpen = !moreOpen)} aria-expanded={moreOpen} aria-label="Plus"
+			class="border-foreground/0 px-0.5 py-2.5 text-center text-[0.68rem] font-bold tracking-tight uppercase {moreOpen ? 'bg-primary border-x-2 border-x-foreground' : ''}">
+			<svg class="mx-auto mb-0.5 size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+			Plus
+		</button>
 	</nav>
+
+	{#if moreOpen}
+		<div class="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 mx-4 grid gap-2 md:hidden" role="menu">
+			{#each links.filter((l) => l.more) as l}
+				{@const Icon = l.icon}
+				<a href={l.href} onclick={() => (moreOpen = false)} role="menuitem"
+					class="bg-card flex items-center gap-3 rounded-md border-2 px-4 py-3 text-sm font-black uppercase shadow-md {active(l.href) ? 'bg-primary' : ''}">
+					<Icon class="size-5" aria-hidden="true" />{l.label}
+				</a>
+			{/each}
+		</div>
+	{/if}
 {/if}
 
 <Toaster
