@@ -4,6 +4,20 @@ Suivi des matchs FIFA (EA FC 26) entre amis : saisie rapide, historique, classem
 
 > L'ancienne version Flask est conservée dans [`legacy/`](legacy/) pour référence.
 
+## Aperçu
+
+| Accueil | Classement |
+|---|---|
+| ![Accueil mobile](docs/screenshots/home-mobile.png) | ![Classement mobile](docs/screenshots/leaderboard-mobile.png) |
+
+| Historique | Nouveau match | Face-à-face |
+|---|---|---|
+| ![Historique](docs/screenshots/history-mobile.png) | ![Nouveau match](docs/screenshots/match-new-mobile.png) | ![Face-à-face](docs/screenshots/h2h-mobile.png) |
+
+*Version desktop :* [accueil](docs/screenshots/home-desktop.png) · [classement](docs/screenshots/leaderboard-desktop.png)
+
+> Données de démonstration générées par `npx tsx scripts/seed-demo.ts`.
+
 ## Stack
 
 SvelteKit 3 (Svelte 5, TypeScript) · SQLite (`better-sqlite3`) + Drizzle ORM · `adapter-node` · Vitest.
