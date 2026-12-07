@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { toast } from 'svelte-sonner';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -11,6 +13,13 @@
 	import Delete from '~icons/mdi/delete';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
+
+	$effect(() => {
+		if (page.url.searchParams.get('added') === '1') {
+			toast.success('Match enregistré !', { description: 'Le classement est à jour.' });
+			goto('?', { replaceState: true });
+		}
+	});
 
 	const day = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 	const groups = $derived.by(() => {

@@ -63,5 +63,11 @@
 				<Button href="/match/new?ht={result[0].id}&at={result[1].id}"><Soccer class="size-4" aria-hidden="true" />Jouer ce match</Button>
 			</div>
 		</div>
+	{:else}
+		<Card.Root class="text-muted-foreground grid place-items-center gap-3 p-10 text-center">
+			<Dice class="size-12 opacity-40" aria-hidden="true" />
+			<p class="text-lg font-black text-foreground">Prêt à tirer au sort ?</p>
+			<p class="text-sm">Règle les critères puis lance le tirage pour deux équipes équilibrées.</p>
+		</Card.Root>
 	{/if}
 </div>

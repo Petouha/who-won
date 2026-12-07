@@ -2,6 +2,7 @@
 	import './layout.css';
 	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import Logo from '#lib/components/Logo.svelte';
 	import type { LayoutProps } from './$types';
 	import Soccer from '~icons/mdi/soccer';
@@ -56,3 +57,5 @@
 		{/each}
 	</nav>
 {/if}
+
+<Toaster richColors closeButton position="top-center" />

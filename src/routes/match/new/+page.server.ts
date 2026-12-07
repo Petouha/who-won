@@ -31,6 +31,6 @@ export const actions = {
 		if (!ht || !at) return fail(400, { error: 'Équipe introuvable.' });
 
 		db.insert(match).values({ ...v, homeRating: ht.overall, awayRating: at.overall, createdBy: locals.session?.playerId ?? null }).run();
-		redirect(303, '/history');
+		redirect(303, '/history?added=1');
 	}
 };
