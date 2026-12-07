@@ -46,9 +46,9 @@ The winner is never stored. Leaderboard and head-to-head are computed from `matc
 
 The whole site sits behind a shared code (`ACCESS_CODE`), then a signed HMAC cookie (90 days). On entry you can say "who you are": it pre-fills the entry form and records the match author. 10 failed code attempts per 10 minutes per IP, then temporary lockout.
 
-## Deployment (Docker + Caddy)
+## Deployment (Docker)
 
-The app runs in a container (`Dockerfile`, `compose.yaml`) that only listens on `127.0.0.1:3000`. The server's Caddy handles HTTPS and proxies requests to it, one subdomain per app.
+The app runs in a container (`Dockerfile`, `compose.yaml`) that only listens on `127.0.0.1:3000`.
 
 **First install on the server** (Docker installed):
 
@@ -59,15 +59,7 @@ docker compose up -d --build
 docker compose exec who-won node scripts/import-teams.ts   # loads FC 26 teams, once
 ```
 
-**Caddy**: add a block to the server's `Caddyfile`, create the DNS record (type A) for the subdomain pointing to the server, then reload Caddy. HTTPS is automatic.
-
-```
-whowon.example.com {
-	reverse_proxy 127.0.0.1:3000
-}
-```
-
-The `.env` `ORIGIN` must be exactly the public URL (`https://whowon.example.com`), otherwise SvelteKit rejects forms.
+The `.env` `ORIGIN` must be exactly the public URL, otherwise SvelteKit rejects forms.
 
 **Updating the app**: `git pull && docker compose up -d --build`. Database migrations apply automatically.
 
