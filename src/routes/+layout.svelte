@@ -58,4 +58,9 @@
 	</nav>
 {/if}
 
-<Toaster richColors closeButton position="top-center" />
+<Toaster
+	position="bottom-center"
+	toastOptions={{
+		style: 'width:100%;max-width:420px;background:transparent;border:none;box-shadow:none;padding:0;'
+	}}
+/>

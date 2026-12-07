@@ -7,7 +7,16 @@
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 
-	const go = (a: number | null, b: number | null) => goto(a && b ? `?a=${a}&b=${b}` : '?');
+	// svelte-ignore state_referenced_locally
+	let a = $state<number | null>(data.a);
+	// svelte-ignore state_referenced_locally
+	let b = $state<number | null>(data.b);
+
+	$effect(() => {
+		if (a && b && a !== b) goto(`?a=${a}&b=${b}`, { replaceState: true });
+		else if (a || b) goto('?', { replaceState: true });
+	});
+
 	const name = (id: number | null) => data.players.find((p) => p.id === id)?.name ?? '';
 	const total = $derived(data.h2h?.played || 1);
 </script>
@@ -18,14 +27,14 @@
 
 <div class="grid gap-6">
 	<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-		<NativeSelect value={data.a ?? ''} onchange={(e) => go(Number(e.currentTarget.value) || null, data.b)} aria-label="Premier joueur">
-			<option value="">Joueur 1</option>
-			{#each data.players as p}<option value={p.id} disabled={p.id === data.b}>{p.name}</option>{/each}
+		<NativeSelect bind:value={a} aria-label="Premier joueur">
+			<option value={null}>Joueur 1</option>
+			{#each data.players as p}<option value={p.id} disabled={p.id === b}>{p.name}</option>{/each}
 		</NativeSelect>
 		<span class="bg-foreground text-background rounded-sm px-2 py-1 text-sm font-black">VS</span>
-		<NativeSelect value={data.b ?? ''} onchange={(e) => go(data.a, Number(e.currentTarget.value) || null)} aria-label="Second joueur">
-			<option value="">Joueur 2</option>
-			{#each data.players as p}<option value={p.id} disabled={p.id === data.a}>{p.name}</option>{/each}
+		<NativeSelect bind:value={b} aria-label="Second joueur">
+			<option value={null}>Joueur 2</option>
+			{#each data.players as p}<option value={p.id} disabled={p.id === a}>{p.name}</option>{/each}
 		</NativeSelect>
 	</div>
 

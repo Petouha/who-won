@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
+	import NeoToast from '#lib/components/NeoToast.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -16,7 +17,7 @@
 
 	$effect(() => {
 		if (page.url.searchParams.get('added') === '1') {
-			toast.success('Match enregistré !', { description: 'Le classement est à jour.' });
+			toast.custom(NeoToast, { title: 'Match enregistré !', description: 'Le classement est à jour.', duration: 4000 } as never);
 			goto('?', { replaceState: true });
 		}
 	});
