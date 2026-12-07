@@ -1,6 +1,14 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import NativeSelect from '#lib/components/NativeSelect.svelte';
+	import PageTitle from '#lib/components/PageTitle.svelte';
+	import History from '~icons/mdi/history';
+	import Restart from '~icons/mdi/restart';
+	import Delete from '~icons/mdi/delete';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 
@@ -13,42 +21,45 @@
 		}
 		return out;
 	});
+
+	let toDelete = $state<(typeof data.matches)[number] | null>(null);
 </script>
 
 <svelte:head><title>Historique · Who Won</title></svelte:head>
 
-<div class="row head">
-	<h1>Historique</h1>
-	<select aria-label="Filtrer par joueur" value={data.pid ?? ''} onchange={(e) => goto(e.currentTarget.value ? `?p=${e.currentTarget.value}` : '?')}>
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+	<PageTitle icon={History} title="Historique" tone="bg-accent" class="mb-0" />
+	<NativeSelect class="w-auto min-w-48" aria-label="Filtrer par joueur" value={data.pid ?? ''} onchange={(e) => goto(e.currentTarget.value ? `?p=${e.currentTarget.value}` : '?')}>
 		<option value="">Tous les joueurs</option>
 		{#each data.players as p}<option value={p.id}>{p.name}</option>{/each}
-	</select>
+	</NativeSelect>
 </div>
 
 {#if groups.length === 0}
-	<p class="card muted">Aucun match. <a href="/match/new">Enregistrer le premier</a></p>
+	<Card.Root class="p-5">Aucun match. <a class="font-bold underline" href="/match/new">Enregistrer le premier</a></Card.Root>
 {/if}
 
-<div class="stack">
+<div class="grid gap-6">
 	{#each groups as g}
-		<section>
-			<h2 class="muted day">{g.label}</h2>
-			<ul class="list">
+		<section class="grid gap-3">
+			<h2 class="text-sm font-black tracking-wider uppercase first-letter:capitalize">{g.label}</h2>
+			<ul class="grid gap-3">
 				{#each g.items as m (m.id)}
-					<li class="card match">
-						<div class="side" class:win={m.winner === 'home'}><strong>{m.homePlayer}</strong><span class="muted">{m.homeTeam}</span></div>
-						<div class="score num">
-							{m.homeGoals}–{m.awayGoals}
-							{#if m.homePens !== null}<small class="muted">({m.homePens}–{m.awayPens} tab)</small>{/if}
-						</div>
-						<div class="side right" class:win={m.winner === 'away'}><strong>{m.awayPlayer}</strong><span class="muted">{m.awayTeam}</span></div>
-						<div class="actions">
-							<a class="btn small" href="/match/new?home={m.homePlayerId}&away={m.awayPlayerId}&ht={m.homeTeamId}&at={m.awayTeamId}">Revanche</a>
-							<form method="POST" action="?/delete" use:enhance={({ cancel }) => { if (!confirm('Supprimer ce match ?')) cancel(); }}>
-								<input type="hidden" name="id" value={m.id} />
-								<button class="btn small danger" type="submit">Supprimer</button>
-							</form>
-						</div>
+					<li>
+						<Card.Root class="gap-3 p-4">
+							<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+								<div class="min-w-0 rounded-sm px-2 py-1 {m.winner === 'home' ? 'bg-win border-2' : ''}"><div class="truncate font-black">{m.homePlayer}</div><div class="text-muted-foreground truncate text-xs">{m.homeTeam}</div></div>
+								<div class="bg-foreground text-background rounded-sm px-3 py-1 text-center font-mono text-2xl font-black tabular-nums">
+									{m.homeGoals}–{m.awayGoals}
+									{#if m.homePens !== null}<small class="block text-[0.65rem] font-normal opacity-70">tab {m.homePens}–{m.awayPens}</small>{/if}
+								</div>
+								<div class="min-w-0 rounded-sm px-2 py-1 text-right {m.winner === 'away' ? 'bg-win border-2' : ''}"><div class="truncate font-black">{m.awayPlayer}</div><div class="text-muted-foreground truncate text-xs">{m.awayTeam}</div></div>
+							</div>
+							<div class="flex justify-end gap-2">
+								<Button size="sm" variant="secondary" href="/match/new?home={m.homePlayerId}&away={m.awayPlayerId}&ht={m.homeTeamId}&at={m.awayTeamId}"><Restart class="size-4" aria-hidden="true" />Revanche</Button>
+								<Button size="sm" variant="outline" onclick={() => (toDelete = m)}><Delete class="size-4" aria-hidden="true" />Supprimer</Button>
+							</div>
+						</Card.Root>
 					</li>
 				{/each}
 			</ul>
@@ -56,18 +67,18 @@
 	{/each}
 </div>
 
-<style>
-	.head { justify-content: space-between; margin-bottom: 1rem; }
-	.head h1 { margin: 0; }
-	.head select { width: auto; }
-	.day { text-transform: capitalize; font-weight: 600; font-size: .9rem; }
-	.list { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
-	.match { display: grid; grid-template-columns: 1fr auto 1fr; gap: .75rem; align-items: center; }
-	.side { display: grid; min-width: 0; }
-	.side span, .side strong { overflow: hidden; text-overflow: ellipsis; }
-	.side.right { text-align: right; }
-	.side.win strong { color: var(--win); }
-	.score { font-size: 1.5rem; font-weight: 800; text-align: center; }
-	.score small { display: block; font-size: .7rem; font-weight: 400; }
-	.actions { grid-column: 1 / -1; display: flex; gap: .5rem; justify-content: flex-end; }
-</style>
+<Dialog.Root open={toDelete !== null} onOpenChange={(o) => { if (!o) toDelete = null; }}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>Supprimer ce match ?</Dialog.Title>
+			<Dialog.Description>
+				{#if toDelete}{toDelete.homePlayer} {toDelete.homeGoals}–{toDelete.awayGoals} {toDelete.awayPlayer}.{' '}{/if}Cette action est définitive et le classement sera recalculé.
+			</Dialog.Description>
+		</Dialog.Header>
+		<form method="POST" action="?/delete" use:enhance={() => async ({ update }) => { await update(); toDelete = null; }} class="flex justify-end gap-2">
+			<input type="hidden" name="id" value={toDelete?.id ?? ''} />
+			<Button type="button" variant="outline" onclick={() => (toDelete = null)}>Annuler</Button>
+			<Button type="submit" variant="destructive">Supprimer</Button>
+		</form>
+	</Dialog.Content>
+</Dialog.Root>

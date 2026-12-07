@@ -1,7 +1,15 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import Stepper from '#lib/components/Stepper.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+	import NativeSelect from '#lib/components/NativeSelect.svelte';
+	import ScoreStepper from '#lib/components/ScoreStepper.svelte';
 	import TeamPicker from '#lib/components/TeamPicker.svelte';
+	import PageTitle from '#lib/components/PageTitle.svelte';
+	import Soccer from '~icons/mdi/soccer';
+	import Whistle from '~icons/mdi/whistle';
+	import Shirt from '~icons/mdi/tshirt-crew';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -29,16 +37,22 @@
 			(!showPens || homePens !== awayPens)
 	);
 	const nameOf = (id: number | null) => data.players.find((p) => p.id === id)?.name;
+	const teamOf = (id: number | null) => data.teams.find((t) => t.id === id)?.name;
+
+	const sides = [
+		{ key: 'home', title: 'Domicile', band: 'bg-home' },
+		{ key: 'away', title: 'Extérieur', band: 'bg-away' }
+	] as const;
 </script>
 
 <svelte:head><title>Nouveau match · Who Won</title></svelte:head>
 
-<h1>Nouveau match</h1>
+<PageTitle icon={Soccer} title="Nouveau match" />
 
 {#if data.players.length < 2}
-	<p class="card">Il faut au moins deux joueurs. <a href="/players">Ajouter des joueurs</a></p>
+	<Card.Root class="p-5">Il faut au moins deux joueurs. <a class="font-bold underline" href="/players">Ajouter des joueurs</a></Card.Root>
 {:else if data.teams.length === 0}
-	<p class="card">Aucune équipe en base. Lance <code>npm run teams:import</code> pour charger les équipes FC 26.</p>
+	<Card.Root class="p-5">Aucune équipe en base. Lance <code class="bg-muted rounded px-1.5">npm run teams:import</code> pour charger les équipes FC 26.</Card.Root>
 {:else}
 	<form
 		method="POST"
@@ -49,55 +63,64 @@
 				busy = false;
 			};
 		}}
-		class="stack"
+		class="grid gap-6"
 	>
-		<div class="sides">
-			{#each [{ k: 'home', title: 'Domicile' }, { k: 'away', title: 'Extérieur' }] as side}
-				{@const home = side.k === 'home'}
-				<section class="card stack">
-					<h2>{side.title}</h2>
-					<label class="field">Joueur
+		<!-- Tableau d'affichage en direct -->
+		<div class="bg-foreground text-background grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-md border-2 p-4 shadow-md" aria-live="polite">
+			<div class="min-w-0 text-right"><div class="truncate text-lg font-black">{nameOf(homePlayer) ?? 'Domicile'}</div><div class="truncate text-xs opacity-70">{teamOf(homeTeam) ?? '—'}</div></div>
+			<div class="font-mono text-5xl font-black tabular-nums sm:text-6xl">{homeGoals}<span class="opacity-50"> – </span>{awayGoals}</div>
+			<div class="min-w-0"><div class="truncate text-lg font-black">{nameOf(awayPlayer) ?? 'Extérieur'}</div><div class="truncate text-xs opacity-70">{teamOf(awayTeam) ?? '—'}</div></div>
+		</div>
+		{#if showPens}
+			<p class="-mt-3 text-center font-mono text-sm font-bold" aria-live="polite">Tirs au but : {homePens} – {awayPens}</p>
+		{/if}
+
+		<div class="grid gap-6 md:grid-cols-2">
+			{#each sides as side}
+				{@const home = side.key === 'home'}
+				<Card.Root class="gap-0 overflow-hidden py-0">
+					<div class="{side.band} flex items-center gap-2 border-b-2 px-4 py-2 text-sm font-black tracking-wider uppercase"><Shirt class="size-5" aria-hidden="true" />{side.title}</div>
+					<div class="grid gap-4 p-4">
+						<label class="grid gap-1.5 text-sm font-bold">Joueur
+							{#if home}
+								<NativeSelect name="homePlayerId" bind:value={homePlayer}>
+									<option value={null}>— Choisir —</option>
+									{#each data.players as p}<option value={p.id} disabled={p.id === awayPlayer}>{p.name}</option>{/each}
+								</NativeSelect>
+							{:else}
+								<NativeSelect name="awayPlayerId" bind:value={awayPlayer}>
+									<option value={null}>— Choisir —</option>
+									{#each data.players as p}<option value={p.id} disabled={p.id === homePlayer}>{p.name}</option>{/each}
+								</NativeSelect>
+							{/if}
+						</label>
 						{#if home}
-							<select name="homePlayerId" bind:value={homePlayer}>
-								<option value={null}>— Choisir —</option>
-								{#each data.players as p}<option value={p.id} disabled={p.id === awayPlayer}>{p.name}</option>{/each}
-							</select>
+							<TeamPicker teams={data.teams} favorites={data.favorites[homePlayer ?? -1] ?? []} bind:value={homeTeam} name="homeTeamId" label="Équipe" />
+							<ScoreStepper bind:value={homeGoals} name="homeGoals" label="Buts {nameOf(homePlayer) ?? 'domicile'}" />
 						{:else}
-							<select name="awayPlayerId" bind:value={awayPlayer}>
-								<option value={null}>— Choisir —</option>
-								{#each data.players as p}<option value={p.id} disabled={p.id === homePlayer}>{p.name}</option>{/each}
-							</select>
+							<TeamPicker teams={data.teams} favorites={data.favorites[awayPlayer ?? -1] ?? []} bind:value={awayTeam} name="awayTeamId" label="Équipe" />
+							<ScoreStepper bind:value={awayGoals} name="awayGoals" label="Buts {nameOf(awayPlayer) ?? 'extérieur'}" />
 						{/if}
-					</label>
-					{#if home}
-						<TeamPicker teams={data.teams} favorites={data.favorites[homePlayer ?? -1] ?? []} bind:value={homeTeam} name="homeTeamId" label="Équipe" />
-						<Stepper bind:value={homeGoals} name="homeGoals" label="Buts {nameOf(homePlayer) ?? 'domicile'}" />
-					{:else}
-						<TeamPicker teams={data.teams} favorites={data.favorites[awayPlayer ?? -1] ?? []} bind:value={awayTeam} name="awayTeamId" label="Équipe" />
-						<Stepper bind:value={awayGoals} name="awayGoals" label="Buts {nameOf(awayPlayer) ?? 'extérieur'}" />
-					{/if}
-				</section>
+					</div>
+				</Card.Root>
 			{/each}
 		</div>
 
-		<section class="card stack">
-			<label class="row"><input type="checkbox" name="pens" bind:checked={pens} disabled={!draw} /> Tirs au but {#if !draw}<span class="muted">(seulement si égalité)</span>{/if}</label>
+		<Card.Root class="gap-4 p-4">
+			<label class="flex items-center gap-3 font-bold">
+				<Switch name="pens" bind:checked={pens} disabled={!draw} />
+				Tirs au but {#if !draw}<span class="text-muted-foreground text-sm font-normal">(seulement si égalité)</span>{/if}
+			</label>
 			{#if showPens}
-				<div class="sides">
-					<Stepper bind:value={homePens} name="homePens" label="Tirs au but {nameOf(homePlayer) ?? 'domicile'}" />
-					<Stepper bind:value={awayPens} name="awayPens" label="Tirs au but {nameOf(awayPlayer) ?? 'extérieur'}" />
+				<div class="grid gap-4 md:grid-cols-2">
+					<ScoreStepper bind:value={homePens} name="homePens" label="Tirs au but {nameOf(homePlayer) ?? 'domicile'}" />
+					<ScoreStepper bind:value={awayPens} name="awayPens" label="Tirs au but {nameOf(awayPlayer) ?? 'extérieur'}" />
 				</div>
-				{#if homePens === awayPens}<p class="muted">Les tirs au but doivent désigner un vainqueur.</p>{/if}
+				{#if homePens === awayPens}<p class="text-muted-foreground text-sm">Les tirs au but doivent désigner un vainqueur.</p>{/if}
 			{/if}
-		</section>
+		</Card.Root>
 
-		{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
-		<button class="btn primary big" type="submit" disabled={!ready || busy}>{busy ? 'Enregistrement…' : 'Enregistrer le match'}</button>
+		{#if form?.error}<p class="bg-destructive rounded-md border-2 px-3 py-2 font-bold" role="alert">{form.error}</p>{/if}
+		<Button type="submit" size="lg" class="h-14 text-lg font-black uppercase" disabled={!ready || busy}><Whistle class="size-6" aria-hidden="true" />{busy ? 'Enregistrement…' : 'Enregistrer le match'}</Button>
 	</form>
 {/if}
-
-<style>
-	.sides { display: grid; gap: 1.25rem; }
-	.big { min-height: 54px; font-size: 1.05rem; }
-	@media (min-width: 760px) { .sides { grid-template-columns: 1fr 1fr; } }
-</style>

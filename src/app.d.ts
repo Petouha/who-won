@@ -1,3 +1,4 @@
+/// <reference types="unplugin-icons/types/svelte" />
 import type { Session } from '#lib/server/auth.ts';
 
 declare global {

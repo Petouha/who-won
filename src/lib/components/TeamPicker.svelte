@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+
 	interface T { id: number; name: string; league: string; overall: number }
 	let { teams, favorites = [], value = $bindable(null), name, label }: {
 		teams: T[]; favorites?: number[]; value: number | null; name: string; label: string;
@@ -24,45 +27,41 @@
 	}
 </script>
 
-<div class="picker">
-	<span class="lbl">{label}</span>
+<div class="relative grid gap-2">
+	<span class="text-sm font-bold">{label}</span>
 	<input type="hidden" {name} value={value ?? ''} />
 	{#if selected}
-		<div class="chosen">
-			<div><strong>{selected.name}</strong><div class="muted">{selected.league}</div></div>
-			<span class="ovr num" title="Note globale">{selected.overall}</span>
-			<button type="button" class="btn small" onclick={() => (value = null)}>Changer</button>
+		<div class="bg-background flex items-center gap-3 rounded-md border-2 p-2.5 pl-3 shadow-sm">
+			<div class="min-w-0 flex-1">
+				<div class="truncate font-black">{selected.name}</div>
+				<div class="text-muted-foreground truncate text-xs">{selected.league}</div>
+			</div>
+			<span class="bg-secondary grid size-11 shrink-0 place-items-center rounded-md border-2 font-mono text-xl font-black" title="Note globale">{selected.overall}</span>
+			<Button type="button" size="sm" variant="outline" onclick={() => (value = null)}>Changer</Button>
 		</div>
 	{:else}
-		<input
-			type="text" placeholder="Chercher une équipe…" autocomplete="off" bind:value={query}
+		<Input
+			type="text" placeholder="Chercher une équipe…" autocomplete="off" bind:value={query} class="h-11"
 			onfocus={() => (open = true)} onblur={() => setTimeout(() => (open = false), 120)}
 			aria-label="{label} : chercher une équipe"
 		/>
 		{#if open && results.length}
-			<ul class="list">
+			<ul class="bg-card absolute top-full right-0 left-0 z-10 mt-1 grid gap-0.5 rounded-md border-2 p-1 shadow-lg">
 				{#each results as t (t.id)}
-					<li><button type="button" onmousedown={(e) => e.preventDefault()} onclick={() => pick(t)}>
-						<span>{t.name} <span class="muted">· {t.league}</span></span><span class="num">{t.overall}</span>
-					</button></li>
+					<li>
+						<button type="button" class="hover:bg-secondary focus-visible:bg-secondary flex w-full items-center justify-between gap-3 rounded-sm px-2.5 py-2.5 text-left outline-none" onmousedown={(e) => e.preventDefault()} onclick={() => pick(t)}>
+							<span class="truncate"><span class="font-bold">{t.name}</span> <span class="text-muted-foreground text-xs">· {t.league}</span></span>
+							<span class="font-mono font-black">{t.overall}</span>
+						</button>
+					</li>
 				{/each}
 			</ul>
 		{:else if !query && favTeams.length}
-			<div class="favs">
-				{#each favTeams as t (t.id)}<button type="button" class="chip" onclick={() => pick(t)}>{t.name}</button>{/each}
+			<div class="flex flex-wrap gap-2">
+				{#each favTeams as t (t.id)}
+					<button type="button" class="bg-background hover:bg-secondary min-h-9 rounded-full border-2 px-3 text-sm font-semibold shadow-xs" onclick={() => pick(t)}>{t.name}</button>
+				{/each}
 			</div>
 		{/if}
 	{/if}
 </div>
-
-<style>
-	.picker { position: relative; display: grid; gap: .4rem; }
-	.lbl { font-size: .85rem; color: var(--muted); }
-	.chosen { display: grid; grid-template-columns: 1fr auto auto; gap: .75rem; align-items: center; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
-	.ovr { font-size: 1.4rem; font-weight: 800; }
-	.list { position: absolute; top: 100%; left: 0; right: 0; z-index: 10; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / .15); }
-	.list button { width: 100%; display: flex; justify-content: space-between; gap: 1rem; padding: .7rem .6rem; border: 0; background: none; text-align: left; border-radius: 6px; cursor: pointer; }
-	.list button:hover, .list button:focus-visible { background: var(--bg); }
-	.favs { display: flex; flex-wrap: wrap; gap: .4rem; }
-	.chip { padding: .4rem .7rem; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; cursor: pointer; min-height: 36px; }
-</style>

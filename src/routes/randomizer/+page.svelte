@@ -1,5 +1,13 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import NativeSelect from '#lib/components/NativeSelect.svelte';
 	import { pickMatchup } from '#lib/randomizer.ts';
+	import PageTitle from '#lib/components/PageTitle.svelte';
+	import Dice from '~icons/mdi/dice-multiple';
+	import Restart from '~icons/mdi/restart';
+	import Soccer from '~icons/mdi/soccer';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 
@@ -15,47 +23,45 @@
 
 <svelte:head><title>Équipes aléatoires · Who Won</title></svelte:head>
 
-<h1>Équipes aléatoires</h1>
+<PageTitle icon={Dice} title="Équipes aléatoires" />
 
-<div class="stack">
+<div class="grid gap-6">
 	{#if data.teams.length === 0}
-		<p class="card">Aucune équipe en base. Lance <code>npm run teams:import</code> pour charger les équipes FC 26.</p>
+		<Card.Root class="p-5">Aucune équipe en base. Lance <code class="bg-muted rounded px-1.5">npm run teams:import</code> pour charger les équipes FC 26.</Card.Root>
 	{/if}
-	<form class="card grid" onsubmit={(e) => { e.preventDefault(); roll(); }}>
-		<label class="field">Note min<input type="number" inputmode="numeric" min="40" max="95" bind:value={min} /></label>
-		<label class="field">Note max<input type="number" inputmode="numeric" min="40" max="95" bind:value={max} /></label>
-		<label class="field">Écart max<input type="number" inputmode="numeric" min="0" max="20" bind:value={maxDiff} /></label>
-		<label class="field">Ligue
-			<select bind:value={league}>
-				<option value="">Toutes</option>
-				{#each leagues as l}<option>{l}</option>{/each}
-			</select>
-		</label>
-		<button class="btn primary full" type="submit">Tirer au sort</button>
-	</form>
+	<Card.Root class="p-5">
+		<form class="grid grid-cols-2 gap-4 md:grid-cols-4" onsubmit={(e) => { e.preventDefault(); roll(); }}>
+			<label class="grid gap-1.5 text-sm font-bold">Note min<Input type="number" inputmode="numeric" min={40} max={95} bind:value={min} class="h-11" /></label>
+			<label class="grid gap-1.5 text-sm font-bold">Note max<Input type="number" inputmode="numeric" min={40} max={95} bind:value={max} class="h-11" /></label>
+			<label class="grid gap-1.5 text-sm font-bold">Écart max<Input type="number" inputmode="numeric" min={0} max={20} bind:value={maxDiff} class="h-11" /></label>
+			<label class="grid gap-1.5 text-sm font-bold">Ligue
+				<NativeSelect bind:value={league}>
+					<option value="">Toutes</option>
+					{#each leagues as l}<option>{l}</option>{/each}
+				</NativeSelect>
+			</label>
+			<Button type="submit" size="lg" class="col-span-2 h-12 font-black uppercase md:col-span-4"><Dice class="size-6" aria-hidden="true" />Tirer au sort</Button>
+		</form>
+	</Card.Root>
 
 	{#if result === null}
-		<p class="card error">Aucun duel possible avec ces critères. Élargis la note ou l’écart.</p>
+		<p class="bg-destructive rounded-md border-2 px-4 py-3 font-bold">Aucun duel possible avec ces critères. Élargis la note ou l’écart.</p>
 	{:else if result}
-		<section class="card duel" aria-live="polite">
-			{#each result as t}
-				<div class="team"><strong>{t.name}</strong><span class="muted">{t.league}</span><span class="ovr num">{t.overall}</span></div>
-			{/each}
-			<div class="actions">
-				<button class="btn" onclick={roll}>Relancer</button>
-				<a class="btn primary" href="/match/new?ht={result[0].id}&at={result[1].id}">Jouer ce match</a>
+		<div class="grid gap-4" aria-live="polite">
+			<div class="grid items-stretch gap-4 md:grid-cols-[1fr_auto_1fr]">
+				{#each result as t, i}
+					<Card.Root class="{i === 0 ? 'bg-home' : 'bg-away'} items-center gap-1 p-5 text-center {i === 1 ? 'md:order-3' : ''}">
+						<strong class="text-2xl font-black">{t.name}</strong>
+						<span class="text-sm">{t.league}</span>
+						<span class="bg-background mt-2 grid size-16 place-items-center rounded-md border-2 font-mono text-3xl font-black">{t.overall}</span>
+					</Card.Root>
+					{#if i === 0}<div class="grid place-items-center md:order-2"><span class="bg-foreground text-background rounded-sm px-3 py-1.5 text-lg font-black">VS</span></div>{/if}
+				{/each}
 			</div>
-		</section>
+			<div class="flex flex-wrap justify-center gap-3">
+				<Button variant="outline" onclick={roll}><Restart class="size-4" aria-hidden="true" />Relancer</Button>
+				<Button href="/match/new?ht={result[0].id}&at={result[1].id}"><Soccer class="size-4" aria-hidden="true" />Jouer ce match</Button>
+			</div>
+		</div>
 	{/if}
 </div>
-
-<style>
-	.grid { display: grid; gap: .9rem; grid-template-columns: 1fr 1fr; }
-	.grid .full { grid-column: 1 / -1; }
-	.duel { display: grid; gap: 1rem; }
-	.team { display: grid; gap: .1rem; text-align: center; }
-	.team strong { font-size: 1.3rem; }
-	.ovr { font-size: 2.2rem; font-weight: 800; }
-	.actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
-	@media (min-width: 760px) { .grid { grid-template-columns: repeat(4, 1fr); } .duel { grid-template-columns: 1fr 1fr; } .actions { grid-column: 1 / -1; } }
-</style>

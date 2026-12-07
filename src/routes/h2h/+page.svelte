@@ -1,5 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import * as Card from '#lib/components/ui/card/index.js';
+	import NativeSelect from '#lib/components/NativeSelect.svelte';
+	import PageTitle from '#lib/components/PageTitle.svelte';
+	import Swords from '~icons/mdi/sword-cross';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 
@@ -10,54 +14,50 @@
 
 <svelte:head><title>Face-à-face · Who Won</title></svelte:head>
 
-<h1>Face-à-face</h1>
+<PageTitle icon={Swords} title="Face-à-face" tone="bg-accent" />
 
-<div class="stack">
-	<div class="pick">
-		<select value={data.a ?? ''} onchange={(e) => go(Number(e.currentTarget.value) || null, data.b)} aria-label="Premier joueur">
+<div class="grid gap-6">
+	<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+		<NativeSelect value={data.a ?? ''} onchange={(e) => go(Number(e.currentTarget.value) || null, data.b)} aria-label="Premier joueur">
 			<option value="">Joueur 1</option>
 			{#each data.players as p}<option value={p.id} disabled={p.id === data.b}>{p.name}</option>{/each}
-		</select>
-		<span class="muted">vs</span>
-		<select value={data.b ?? ''} onchange={(e) => go(data.a, Number(e.currentTarget.value) || null)} aria-label="Second joueur">
+		</NativeSelect>
+		<span class="bg-foreground text-background rounded-sm px-2 py-1 text-sm font-black">VS</span>
+		<NativeSelect value={data.b ?? ''} onchange={(e) => go(data.a, Number(e.currentTarget.value) || null)} aria-label="Second joueur">
 			<option value="">Joueur 2</option>
 			{#each data.players as p}<option value={p.id} disabled={p.id === data.a}>{p.name}</option>{/each}
-		</select>
+		</NativeSelect>
 	</div>
 
 	{#if data.h2h && data.h2h.played === 0}
-		<p class="card muted">{name(data.a)} et {name(data.b)} ne se sont jamais affrontés.</p>
+		<Card.Root class="text-muted-foreground p-5">{name(data.a)} et {name(data.b)} ne se sont jamais affrontés.</Card.Root>
 	{:else if data.h2h}
 		{@const h = data.h2h}
-		<section class="card stack">
-			<div class="big num">
-				<span class="W">{h.aWins}</span><span class="muted">–</span><span class="D">{h.draws}</span><span class="muted">–</span><span class="L">{h.bWins}</span>
+		<Card.Root class="gap-5 p-5">
+			<div class="grid grid-cols-3 items-end text-center">
+				<div><div class="bg-win mx-auto grid size-20 place-items-center rounded-md border-2 font-mono text-5xl font-black shadow-sm">{h.aWins}</div><div class="mt-2 truncate font-black">{name(data.a)}</div></div>
+				<div><div class="bg-draw mx-auto grid size-14 place-items-center rounded-md border-2 font-mono text-3xl font-black shadow-sm">{h.draws}</div><div class="text-muted-foreground mt-2 text-sm">nuls</div></div>
+				<div><div class="bg-loss mx-auto grid size-20 place-items-center rounded-md border-2 font-mono text-5xl font-black shadow-sm">{h.bWins}</div><div class="mt-2 truncate font-black">{name(data.b)}</div></div>
 			</div>
-			<div class="bar" role="img" aria-label="{h.aWins} victoires {name(data.a)}, {h.draws} nuls, {h.bWins} victoires {name(data.b)}">
-				<span style="flex:{h.aWins}" class="a"></span><span style="flex:{h.draws}" class="d"></span><span style="flex:{h.bWins}" class="b"></span>
+			<div class="flex h-4 overflow-hidden rounded-sm border-2" role="img" aria-label="{h.aWins} victoires {name(data.a)}, {h.draws} nuls, {h.bWins} victoires {name(data.b)}">
+				<span style="flex:{h.aWins}" class="bg-win"></span><span style="flex:{h.draws}" class="bg-draw"></span><span style="flex:{h.bWins}" class="bg-loss"></span>
 			</div>
-			<p class="muted">{name(data.a)} · {h.played} matchs · {name(data.b)} — buts {h.aGoals}–{h.bGoals} ({(h.aGoals / total).toFixed(1)} / {(h.bGoals / total).toFixed(1)} par match)</p>
-		</section>
+			<p class="text-muted-foreground text-sm">{h.played} matchs · buts {h.aGoals}–{h.bGoals} ({(h.aGoals / total).toFixed(1)} / {(h.bGoals / total).toFixed(1)} par match)</p>
+		</Card.Root>
 
-		<section class="card">
-			<h2>Derniers duels</h2>
-			<ul class="list">
+		<Card.Root class="gap-3 p-5">
+			<h2 class="text-lg font-black uppercase">Derniers duels</h2>
+			<ul class="grid gap-2">
 				{#each data.matches as m (m.id)}
-					<li><span class:win={m.winner === 'home'}>{m.homePlayer}</span><strong class="num">{m.homeGoals}–{m.awayGoals}</strong><span class:win={m.winner === 'away'} class="r">{m.awayPlayer}</span></li>
+					<li class="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+						<span class="truncate {m.winner === 'home' ? 'font-black' : 'text-muted-foreground'}">{m.homePlayer}</span>
+						<strong class="bg-foreground text-background rounded-sm px-2.5 py-0.5 font-mono tabular-nums">{m.homeGoals}–{m.awayGoals}</strong>
+						<span class="truncate text-right {m.winner === 'away' ? 'font-black' : 'text-muted-foreground'}">{m.awayPlayer}</span>
+					</li>
 				{/each}
 			</ul>
-		</section>
+		</Card.Root>
 	{:else}
-		<p class="muted">Choisis deux joueurs.</p>
+		<p class="text-muted-foreground">Choisis deux joueurs.</p>
 	{/if}
 </div>
-
-<style>
-	.pick { display: grid; grid-template-columns: 1fr auto 1fr; gap: .75rem; align-items: center; }
-	.big { display: flex; justify-content: center; gap: 1rem; font-size: 3rem; font-weight: 800; }
-	.bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--line); }
-	.bar .a { background: var(--win); } .bar .d { background: var(--draw); } .bar .b { background: var(--loss); }
-	.list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-	.list li { display: grid; grid-template-columns: 1fr auto 1fr; gap: .75rem; }
-	.r { text-align: right; } .win { color: var(--win); font-weight: 600; }
-</style>

@@ -1,18 +1,26 @@
 <script lang="ts">
-	import '../app.css';
+	import './layout.css';
 	import { page } from '$app/state';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import Logo from '#lib/components/Logo.svelte';
 	import type { LayoutProps } from './$types';
+	import Soccer from '~icons/mdi/soccer';
+	import Podium from '~icons/mdi/podium';
+	import History from '~icons/mdi/history';
+	import Players from '~icons/mdi/account-group';
+	import Swords from '~icons/mdi/sword-cross';
+	import Dice from '~icons/mdi/dice-multiple';
+	import Logout from '~icons/mdi/logout';
 
 	let { data, children }: LayoutProps = $props();
 
 	const links = [
-		{ href: '/', label: 'Accueil' },
-		{ href: '/leaderboard', label: 'Classement' },
-		{ href: '/match/new', label: 'Match', primary: true },
-		{ href: '/history', label: 'Historique' },
-		{ href: '/players', label: 'Joueurs' },
-		{ href: '/h2h', label: 'Face-à-face', desktopOnly: true },
-		{ href: '/randomizer', label: 'Aléatoire', desktopOnly: true }
+		{ href: '/leaderboard', label: 'Classement', icon: Podium },
+		{ href: '/match/new', label: 'Match', icon: Soccer, primary: true },
+		{ href: '/history', label: 'Historique', icon: History },
+		{ href: '/players', label: 'Joueurs', icon: Players },
+		{ href: '/h2h', label: 'Face-à-face', icon: Swords, desktopOnly: true },
+		{ href: '/randomizer', label: 'Aléatoire', icon: Dice, desktopOnly: true }
 	];
 	const active = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
 </script>
@@ -20,47 +28,31 @@
 <svelte:head><title>Who Won</title></svelte:head>
 
 {#if data.authed}
-	<header class="top">
-		<a class="brand" href="/">Who Won</a>
-		<nav aria-label="Principal" class="desktop">
-			{#each links as l}
-				<a href={l.href} class:on={active(l.href)} class:primary={l.primary} aria-current={active(l.href) ? 'page' : undefined}>{l.label}</a>
-			{/each}
-		</nav>
-		<form method="POST" action="/logout" class="who">
-			{#if data.me}<span class="muted">{data.me.name}</span>{/if}
-			<button class="btn small" type="submit">Quitter</button>
-		</form>
+	<header class="bg-secondary sticky top-0 z-20 border-b-4">
+		<div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+			<a href="/" class="shrink-0 pr-1" aria-label="Who Won, accueil"><Logo size={19} /></a>
+			<nav aria-label="Principal" class="hidden gap-1.5 md:flex lg:gap-2">
+				{#each links as l}
+					{@const Icon = l.icon}
+					<Button href={l.href} size="sm" variant={l.primary ? 'default' : active(l.href) ? 'outline' : 'ghost'} aria-current={active(l.href) ? 'page' : undefined} class={active(l.href) && !l.primary ? 'bg-background' : ''} aria-label={l.label} title={l.label}><Icon class="size-4" aria-hidden="true" /><span class="hidden xl:inline">{l.label}</span></Button>
+				{/each}
+			</nav>
+			<form method="POST" action="/logout" class="flex items-center gap-2">
+				{#if data.me}<span class="hidden text-sm font-semibold sm:inline">{data.me.name}</span>{/if}
+				<Button type="submit" size="sm" variant="outline" class="bg-background" aria-label="Quitter"><Logout class="size-4" aria-hidden="true" /><span class="hidden xl:inline">Quitter</span></Button>
+			</form>
+		</div>
 	</header>
 {/if}
 
-<main class:padded={data.authed}>{@render children()}</main>
+<main class={data.authed ? 'mx-auto max-w-5xl px-4 pt-6 pb-28 md:pb-12' : ''}>{@render children()}</main>
 
 {#if data.authed}
-	<nav aria-label="Principal" class="bottom">
+	<nav aria-label="Principal" class="bg-secondary fixed inset-x-0 bottom-0 z-20 grid grid-flow-col auto-cols-fr border-t-4 pb-[env(safe-area-inset-bottom)] md:hidden">
 		{#each links.filter((l) => !l.desktopOnly) as l}
-			<a href={l.href} class:on={active(l.href)} class:primary={l.primary} aria-current={active(l.href) ? 'page' : undefined}>{l.label}</a>
+			{@const Icon = l.icon}
+			<a href={l.href} aria-current={active(l.href) ? 'page' : undefined}
+				class="border-foreground/0 px-0.5 py-2.5 text-center text-[0.68rem] font-bold tracking-tight uppercase {active(l.href) ? 'bg-primary border-x-2 border-x-foreground' : ''} {l.primary && !active(l.href) ? 'bg-background' : ''}"><Icon class="mx-auto mb-0.5 size-5" aria-hidden="true" />{l.label}</a>
 		{/each}
 	</nav>
 {/if}
-
-<style>
-	.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 1rem; border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 5; }
-	.brand { font-weight: 800; text-decoration: none; letter-spacing: -0.03em; font-size: 1.15rem; }
-	.desktop { display: none; gap: .25rem; }
-	.desktop a { padding: .4rem .75rem; border-radius: 8px; text-decoration: none; color: var(--muted); }
-	.desktop a.on { color: var(--ink); background: var(--bg); }
-	.desktop a.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-	.who { display: flex; align-items: center; gap: .6rem; }
-	main { max-width: 960px; margin: 0 auto; }
-	main.padded { padding: 1.25rem 1rem 6rem; }
-	.bottom { position: fixed; inset: auto 0 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
-	.bottom a { text-align: center; padding: .85rem .25rem; text-decoration: none; font-size: .8rem; color: var(--muted); }
-	.bottom a.on { color: var(--ink); font-weight: 600; }
-	.bottom a.primary { color: var(--accent); font-weight: 700; }
-	@media (min-width: 760px) {
-		.desktop { display: flex; }
-		.bottom { display: none; }
-		main.padded { padding-bottom: 3rem; }
-	}
-</style>
